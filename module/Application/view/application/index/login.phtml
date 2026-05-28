@@ -1,0 +1,34 @@
+
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-lg">
+                <div class="card-header bg-dark text-white text-center">
+                    <h4>Acceso al Sistema</h4>
+                    <small>DUBSS UAGRM</small>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <?php if (!empty($this->mensaje)): ?>
+                        <div class="alert alert-danger text-center fw-bold"><?= $this->mensaje ?></div>
+                    <?php endif; ?>
+
+                    <form method="POST" action="/application/login">
+                        <div class="form-group mb-3">
+                            <label for="username" class="form-label">Usuario</label>
+                            <input type="text" class="form-control" id="username" name="username" placeholder="Ej: admin_dubss" required>
+                        </div>
+                        <div class="form-group mb-4">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-block">Ingresar al Sistema</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

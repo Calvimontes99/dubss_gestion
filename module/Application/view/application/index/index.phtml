@@ -1,0 +1,233 @@
+<div class="container-fluid px-4 py-4">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <div class="row align-items-center mb-4 text-center text-lg-start">
+        <div class="col-lg-8">
+            <h1 class="h2 fw-bold text-dark mb-1">Sistema Inteligente de Gestión Deportiva</h1>
+            <p class="text-muted mb-0">DUBSS UAGRM — Grupo 17 SC (Ingeniería de Software)</p>
+        </div>
+        <div class="col-lg-4 mt-3 mt-lg-0">
+            <div class="card border-0 bg-light shadow-sm">
+                <div class="card-body d-flex align-items-center justify-content-between py-2 px-3">
+                    <div class="d-grid gap-1">
+                        <span class="badge bg-primary text-start">👤 <?= $this->username ?></span>
+                        <span class="badge bg-secondary text-start">🎭 <?= $this->rol ?></span>
+                    </div>
+                    <a href="/application/logout" class="btn btn-danger btn-sm fw-bold px-3 shadow-sm">Cerrar Sesión</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-8">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-dark text-white d-flex flex-column flex-sm-row justify-content-between align-items-sm-center p-3 gap-2">
+                    <h5 class="mb-0 fw-bold">Control de Encuentros Optimizados</h5>
+                    <a href="/application/ejecutar-ia" class="btn btn-warning btn-sm fw-bold shadow-sm px-3 py-2 btn-ia">
+                        ⚡ Optimizar con IA
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">ID</th>
+                                    <th>Equipo Local</th>
+                                    <th>Equipo Visitante</th>
+                                    <th>Sede / Cancha</th>
+                                    <th class="text-center pe-3">Validación</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!empty($this->encuentros)): ?>
+                                    <?php foreach ($this->encuentros as $partido): ?>
+                                    <tr>
+                                        <td class="ps-3 text-muted">#<?= $partido['id'] ?></td>
+                                        <td><span class="fw-bold text-primary"><?= $partido['local'] ?></span></td>
+                                        <td><span class="fw-bold text-danger"><?= $partido['visitante'] ?></span></td>
+                                        <td><?= $partido['cancha'] ?></td>
+                                        <td class="text-center pe-3">
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Optimizado por IA</span>
+                                        </td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-5">No hay encuentros activos. Presiona "Optimizar con IA".</td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="d-flex flex-column gap-4">
+                
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-secondary text-white p-3">
+                        <h6 class="mb-0 fw-bold">Registrar Nuevo Equipo</h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="/application/add-equipo" id="form-add-equipo">
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="nombre" placeholder="Ej: Auditoría" required>
+                                <button class="btn btn-primary fw-bold" type="submit">Agregar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-secondary text-white p-3">
+                        <h6 class="mb-0 fw-bold">Lista de Carreras Registradas</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush" style="max-height: 380px; overflow-y: auto;">
+                            <?php if (!empty($this->equipos)): ?>
+                                <?php foreach ($this->equipos as $equipo): ?>
+                                <div class="list-group-item p-3">
+                                    <form method="POST" action="/application/edit-equipo" class="form-edit-equipo d-flex align-items-center justify-content-between gap-2 m-0">
+                                        <input type="hidden" name="id" value="<?= $equipo['id'] ?>">
+                                        <input type="text" name="nombre" value="<?= $equipo['nombre'] ?>" class="form-control form-control-sm border-0 bg-transparent fw-bold text-dark p-0 input-nombre-carrera" style="box-shadow: none;">
+                                        <div class="d-flex gap-1">
+                                            <button type="submit" class="btn btn-link text-info p-1 opacity-75 opacity-100-hover" title="Guardar cambios">💾</button>
+                                            <button type="button" class="btn btn-link text-danger p-1 text-decoration-none btn-eliminar opacity-75 opacity-100-hover" data-id="<?= $equipo['id'] ?>" data-nombre="<?= $equipo['nombre'] ?>">❌</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <div class="p-3 text-center text-muted">No hay carreras en la base de datos.</div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // 1. Capturar el evento de inserción de un nuevo equipo
+    const formAdd = document.getElementById('form-add-equipo');
+    if (formAdd) {
+        formAdd.addEventListener('submit', function() {
+            localStorage.setItem('swal_status', 'success');
+            localStorage.setItem('swal_title', '¡Equipo Registrado!');
+            localStorage.setItem('swal_text', '📌 La nueva carrera se añadió correctamente a la base de datos de la DUBSS.');
+        });
+    }
+
+    // 2. Capturar el evento de edición con validación de strings vacíos
+    const formsEdit = document.querySelectorAll('.form-edit-equipo');
+    formsEdit.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const inputNombre = this.querySelector('.input-nombre-carrera');
+            
+            if (!inputNombre || !inputNombre.value.trim()) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error de Validación',
+                    text: 'El nombre de la carrera no puede estar vacío.',
+                    confirmButtonColor: '#6c757d'
+                });
+                return;
+            }
+
+            localStorage.setItem('swal_status', 'success');
+            localStorage.setItem('swal_title', '¡Cambios Guardados!');
+            localStorage.setItem('swal_text', '💾 Los cambios fueron guardados con éxito en el servidor MySQL.');
+        });
+    });
+
+    // 3. Interceptar la optimización de IA y disparar Feedback de carga asíncrona
+    const btnIa = document.querySelector('.btn-ia');
+    if (btnIa) {
+        btnIa.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = this.getAttribute('href');
+            
+            localStorage.setItem('swal_status', 'success');
+            localStorage.setItem('swal_title', '¡Fixture Optimizado!');
+            localStorage.setItem('swal_text', '🤖 El algoritmo de Machine Learning redistribuyó los encuentros de forma equitativa.');
+
+            Swal.fire({
+                title: 'Ejecutando Motor de IA',
+                text: 'Calculando probabilidades y optimizando cruces de horarios de las facultades...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            window.location.href = url;
+        });
+    }
+
+    // 4. Confirmación modal integrada para la baja lógica/física de carreras
+    const botonesEliminar = document.querySelectorAll('.btn-eliminar');
+    botonesEliminar.forEach(boton => {
+        boton.addEventListener('click', function(e) {
+            e.preventDefault();
+            const equipoId = this.getAttribute('data-id');
+            const equipoNombre = this.getAttribute('data-nombre');
+            
+            Swal.fire({
+                title: '¿Estás seguro?',
+                text: `Vas a eliminar la carrera "${equipoNombre}". Esto también removerá sus encuentros programados.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545', 
+                cancelButtonColor: '#6c757d',  
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar',
+                background: '#ffffff',
+                customClass: {
+                    popup: 'shadow-lg border-0 rounded-3'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    localStorage.setItem('swal_status', 'error');
+                    localStorage.setItem('swal_title', 'Equipo Eliminado');
+                    localStorage.setItem('swal_text', 'El registro fue removido de la persistencia de datos de forma segura.');
+                    
+                    window.location.href = `/application/delete-equipo/${equipoId}`;
+                }
+            });
+        });
+    });
+
+    // 5. Renderizador dinámico de mensajes almacenados Post-Redirect
+    const status = localStorage.getItem('swal_status');
+    const title = localStorage.getItem('swal_title');
+    const text = localStorage.getItem('swal_text');
+
+    if (status && title) {
+        Swal.fire({
+            icon: status,
+            title: title,
+            text: text,
+            timer: 3000,
+            showConfirmButton: false,
+            background: '#ffffff',
+            customClass: {
+                popup: 'shadow rounded-3 border-0'
+            }
+        });
+        
+        localStorage.removeItem('swal_status');
+        localStorage.removeItem('swal_title');
+        localStorage.removeItem('swal_text');
+    }
+});
+</script>
